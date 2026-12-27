@@ -12,6 +12,23 @@ spec:
     - name: v1alpha1
       served: true
       referenceable: true
+      additionalPrinterColumns:
+        - name: VERSION
+          type: string
+          description: Requested major version of the server, not the one it runs. For MySQL it has no effect.
+          jsonPath: .spec.parameters.version
+        - name: REGION
+          type: string
+          description: Azure region of the server.
+          jsonPath: .spec.parameters.region
+        - name: STORAGE-GB
+          type: integer
+          description: Requested storage of the server in GiB.
+          jsonPath: .spec.parameters.storageGB
+        - name: NETWORK
+          type: string
+          description: The `spec.parameters.id` of the Network the server is connected to.
+          jsonPath: .spec.parameters.networkRef.id
       schema:
         openAPIV3Schema:
           type: object
