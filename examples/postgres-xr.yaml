@@ -11,7 +11,7 @@ spec:
   parameters:
     region: westus
     storageGB: 32 #Minimum value is 32
-    version: "11"
+    version: "16"
     managementPolicies: ["*"]
     passwordSecretRef:
       name: psqlsecret

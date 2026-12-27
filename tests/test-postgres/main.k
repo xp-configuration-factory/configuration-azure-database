@@ -414,7 +414,7 @@ _items = [
                             }
                             region = "westus"
                             storageGB = 32
-                            version = "11"
+                            version = "16"
                         }
                     }
                 }
@@ -488,7 +488,7 @@ _items = [
                             }
                             skuName = "GP_Standard_D4s_v3"
                             storageMb = 32768
-                            version = "11"
+                            version = "16"
                             delegatedSubnetIdSelector = {
                                 matchLabels = {
                                     "azure.platform.upbound.io/network-id" = "configuration-azure-database"
