@@ -18,5 +18,3 @@ spec:
       key: password
     networkRef:
       id: configuration-azure-database #This field must match the Network XR spec.parameters.id
-  writeConnectionSecretToRef:
-    name: configuration-azure-database-db-conn-postgresql

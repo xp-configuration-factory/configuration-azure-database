@@ -416,9 +416,6 @@ _items = [
                             storageGB = 32
                             version = "11"
                         }
-                        writeConnectionSecretToRef = {
-                            name = "configuration-azure-database-db-conn-postgresql"
-                        }
                     }
                 }
                 networkv1beta1.PrivateDNSZone {

@@ -418,9 +418,6 @@ _items = [
                             storageGB = 20
                             version = "8.0"
                         }
-                        writeConnectionSecretToRef = {
-                            name = "configuration-azure-database-db-conn-mysql"
-                        }
                     }
                 }
                 networkv1beta1.PrivateDNSZone {
