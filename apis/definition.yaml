@@ -21,19 +21,30 @@ spec:
               properties:
                 writeConnectionSecretToRef:
                   type: object
-                  description: Connection secret reference for database credentials
+                  description: >-
+                    The Secret the composition writes the connection details to, in the namespace of the SQLInstance.
+                    Its keys are `username`, `password`, `host` and `port`; `host` appears once Azure reports the
+                    address of the server. Without this field the Secret is written all the same, under a generated
+                    name.
                   properties:
                     name:
                       type: string
-                      description: Name of the connection secret
+                      description: >-
+                        Name of the Secret to write, in the namespace of the SQLInstance.
                   required:
                     - name
                 parameters:
                   type: object
+                  description: >-
+                    Settings of the database server. The engine is not one of them: choose it with the label `dbengine`
+                    in `spec.crossplane.compositionSelector.matchLabels`, `mysql` or `postgres`. An SQLInstance
+                    without that label gets one of the two at random.
                   properties:
                     region:
                       type: string
-                      description: Region is the region you'd like your resource to be created in.
+                      description: >-
+                        Azure region of the server, for example `westeurope`. It must be the region of the network in
+                        `networkRef`. The schema does not require it, but no server can be created without it.
                     managementPolicies:
                       description: ManagementPolicies for Azure Database resources. Defaults to ["*"] which includes all operations (Create, Observe, Update, Delete, LateInitialize). To orphan resources on deletion, use ["Create", "Observe", "Update", "LateInitialize"].
                       type: array
@@ -53,28 +64,42 @@ spec:
                       default: default
                     storageGB:
                       type: integer
-                      description: Database size
+                      description: >-
+                        Storage of the server in GiB. MySQL takes 20 to 16384; PostgreSQL takes 32, 64, 128, 256, 512, 1024
+                        or 2048. The composition fails with any other value.
                     version:
                       type: string
-                      description: Database version
+                      description: >-
+                        Major version of a PostgreSQL server, for example `16`. For MySQL the value has no effect, although
+                        the field is required: the composition ignores it, and Azure picks the version.
                     passwordSecretRef:
                       type: object
-                      description: "A reference to the Secret object containing database password"
+                      description: >-
+                        The Secret with the password of the server's administrator, in the namespace of the SQLInstance. For
+                        MySQL it must exist and hold the password. For PostgreSQL a password is generated and written to it
+                        if it does not hold one yet.
                       properties:
                         name:
                           type: string
+                          description: >-
+                            Name of the Secret, in the namespace of the SQLInstance.
                         key:
                           type: string
+                          description: >-
+                            Key in the Secret whose value is the password.
                       required:
                         - name
                         - key
                     networkRef:
                       type: object
-                      description: "A reference to the XNetwork object that this Database should be connected to."
+                      description: >-
+                        The network the server is connected to: a `Network` of configuration-azure-network, in the namespace
+                        of the SQLInstance. The schema does not require this field, but the composition fails without it.
                       properties:
                         id:
                           type: string
-                          description: ID of the Network object this ref points to.
+                          description: >-
+                            The `spec.parameters.id` of the `Network`, which can differ from its `metadata.name`.
                       required:
                         - id
                   required:
