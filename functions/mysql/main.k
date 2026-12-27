@@ -170,7 +170,9 @@ _items = [
             data = {
                 username = base64.encode(ocds["mysqlserver"].Resource?.spec?.forProvider?.administratorLogin)
                 password = ocds["mysqlserver"].ConnectionDetails["attribute.administrator_password"]
-                host = base64.encode(ocds["mysqlserver"].Resource?.status?.atProvider?.fqdn)
+                # Left out, not empty, until Azure reports the address: a workload then waits for the key.
+                if ocds["mysqlserver"].Resource?.status?.atProvider?.fqdn:
+                    host = base64.encode(ocds["mysqlserver"].Resource?.status?.atProvider?.fqdn)
                 port = base64.encode("3306")
             }
     }

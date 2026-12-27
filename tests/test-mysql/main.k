@@ -219,12 +219,12 @@ _observedServer = lambda status: {str:any} -> {str:any} {
             forProvider.administratorLogin = "observedadmin"
             writeConnectionSecretToRef.name = "observed-server-connection"
         }
-        status = {
-            atProvider.fqdn = "hub-9.mysql.database.azure.com"
-            **status
-        }
+        status = status
     }
 }
+# Azure reports the server's address only once it has created it.
+_creatingStatus = {atProvider.location = "westeurope"}
+_createdStatus = {atProvider.fqdn = "hub-9.mysql.database.azure.com"}
 # The provider's own connection Secret, from which Crossplane reads the server's connection details.
 _serverConnection = {
     apiVersion = "v1"
@@ -308,11 +308,49 @@ _cases = [
         connectionSecret = _emptySecret
         ready = _nothingReady
     }
+    # The server exists, but has neither an address nor a password yet: the connection Secret has no key for them, so that a
+    # workload waits for them instead of reading an empty value. Only the server holds the XR back.
+    Case {
+        **_observedCase
+        name = "server-being-created"
+        observedResources = [_observedServer(_creatingStatus), *_observedOthers(_observedName)]
+        extraResources = []
+        connectionSecret = {
+            data = {
+                username = base64.encode("observedadmin")
+                port = base64.encode("3306")
+                "(host == null)" = True
+                "(password == null)" = True
+            }
+            "(length(keys(data)))" = 2
+        }
+        ready = {
+            status = "False"
+            "(contains(message || '', 'mysqlserver'))" = True
+            "(contains(message || '', 'connection-secret'))" = False
+        }
+    }
+    # A server that publishes no password: the connection Secret has the rest, and the XR is Ready.
+    Case {
+        **_observedCase
+        name = "no-password"
+        observedResources = [_observedServer(_createdStatus | _readyStatus), *_observedOthers(_observedName)]
+        extraResources = []
+        connectionSecret = {
+            data = {
+                username = base64.encode("observedadmin")
+                host = base64.encode("hub-9.mysql.database.azure.com")
+                port = base64.encode("3306")
+            }
+            "(length(keys(data)))" = 3
+        }
+        ready.status = "True"
+    }
     # The server is observed but not Ready yet: the connection Secret is complete, and only the server holds the XR back.
     Case {
         **_observedCase
         name = "server-observed"
-        observedResources = [_observedServer({}), *_observedOthers(_observedName)]
+        observedResources = [_observedServer(_createdStatus), *_observedOthers(_observedName)]
         ready = {
             status = "False"
             "(contains(message || '', 'mysqlserver'))" = True
@@ -322,7 +360,7 @@ _cases = [
     Case {
         **_observedCase
         name = "all-ready"
-        observedResources = [_observedServer(_readyStatus), *_observedOthers(_observedName)]
+        observedResources = [_observedServer(_createdStatus | _readyStatus), *_observedOthers(_observedName)]
         ready.status = "True"
     }
     # A database object from when they were all called "upbound" keeps that name. Crossplane recognizes it by its composition
@@ -330,7 +368,7 @@ _cases = [
     Case {
         **_observedCase
         name = "database-object-named-upbound"
-        observedResources = [_observedServer(_readyStatus), *_observedOthers("upbound")]
+        observedResources = [_observedServer(_createdStatus | _readyStatus), *_observedOthers("upbound")]
         databaseName = "upbound"
         ready.status = "True"
     }
