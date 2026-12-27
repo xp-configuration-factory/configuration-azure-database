@@ -73,6 +73,8 @@ _items = [
                     }
                 }
                 privateDnsZoneNameSelector = {
+                    # An SQLInstance of the other engine on this network labels its zone the same.
+                    matchControllerRef = True
                     matchLabels = {
                         "azure.platform.upbound.io/network-id" = _params.networkRef.id
                     }
@@ -114,6 +116,8 @@ _items = [
                     }
                 }
                 privateDnsZoneIdSelector = {
+                    # An SQLInstance of the other engine on this network labels its zone the same.
+                    matchControllerRef = True
                     matchLabels = {
                         "azure.platform.upbound.io/network-id" = _params.networkRef.id
                     }

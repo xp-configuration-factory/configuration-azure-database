@@ -73,7 +73,7 @@ _expected = lambda c: Case -> [any] {
                 **_common
                 forProvider = {
                     resourceGroupNameSelector.matchLabels = _network(_id)
-                    privateDnsZoneNameSelector.matchLabels = _network(_id)
+                    privateDnsZoneNameSelector = {matchControllerRef = True, matchLabels = _network(_id)}
                     virtualNetworkIdSelector.matchLabels = _network(_id)
                 }
             }
@@ -105,7 +105,7 @@ _expected = lambda c: Case -> [any] {
                         **_network(_id)
                         "azure.platform.upbound.io/subnet-service-type" = "mysql"
                     }
-                    privateDnsZoneIdSelector.matchLabels = _network(_id)
+                    privateDnsZoneIdSelector = {matchControllerRef = True, matchLabels = _network(_id)}
                 }
                 # What comes before the suffix is the XR's uid.
                 writeConnectionSecretToRef = {"(ends_with(name, '-mysql'))" = True}
@@ -403,6 +403,7 @@ _items = [
                                 }
                             }
                             privateDnsZoneNameSelector = {
+                                matchControllerRef = True
                                 matchLabels = {
                                     "azure.platform.upbound.io/network-id" = "configuration-azure-database"
                                 }
@@ -445,6 +446,7 @@ _items = [
                                 }
                             }
                             privateDnsZoneIdSelector = {
+                                matchControllerRef = True
                                 matchLabels = {
                                     "azure.platform.upbound.io/network-id" = "configuration-azure-database"
                                 }
