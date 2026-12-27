@@ -14,6 +14,8 @@ schema Case:
     connectionSecretName?: str
     observedResources: [any] = []
     extraResources: [any] = []
+    # The database object's name, where it isn't the one that the function gives a new one.
+    databaseName?: str
 
     managementPolicies: [str] = ["*"]
     providerConfigName: str = "default"
@@ -27,7 +29,7 @@ _network = lambda id: str -> {str:str} {
 # The expectations are plain data instead of models: a model fills in defaults, and it has no room for the keys in
 # parentheses, which are JMESPath expressions on the object they stand in.
 _expected = lambda c: Case -> [any] {
-    # The zone, its link and the server are named after the network's id, nothing after the XR.
+    # The zone, its link, the server and the database are named after the network's id, nothing after the XR.
     _id = c.parameters.networkRef.id
     _name = "{}-mysql".format(_id)
     _common = {
@@ -115,8 +117,12 @@ _expected = lambda c: Case -> [any] {
             apiVersion = "dbformysql.azure.m.upbound.io/v1beta1"
             kind = "FlexibleDatabase"
             metadata = {
-                name = "upbound"
-                annotations = {"crossplane.io/composition-resource-name" = "database"}
+                name = c.databaseName or _name
+                annotations = {
+                    "crossplane.io/composition-resource-name" = "database"
+                    # What the database is called on the server.
+                    "crossplane.io/external-name" = "upbound"
+                }
             }
             spec = {
                 **_common
@@ -198,11 +204,13 @@ _readyStatus = {
     ]
 }
 _observedName = "{}-mysql".format(_observedId)
-_observedOthers = [r | {status = _readyStatus} for r in [
-    _observed("network", "PrivateDNSZone", _observedName, _observedName)
-    _observed("network", "PrivateDNSZoneVirtualNetworkLink", "privatednszonevnetlink", _observedName)
-    _observed("dbformysql", "FlexibleDatabase", "database", "upbound")
-]]
+_observedOthers = lambda databaseName: str -> [any] {
+    [r | {status = _readyStatus} for r in [
+        _observed("network", "PrivateDNSZone", _observedName, _observedName)
+        _observed("network", "PrivateDNSZoneVirtualNetworkLink", "privatednszonevnetlink", _observedName)
+        _observed("dbformysql", "FlexibleDatabase", "database", databaseName)
+    ]]
+}
 # The login differs from the one the function sets, to tell which of the two reaches the connection Secret.
 _observedServer = lambda status: {str:any} -> {str:any} {
     {
@@ -304,7 +312,7 @@ _cases = [
     Case {
         **_observedCase
         name = "server-observed"
-        observedResources = [_observedServer({}), *_observedOthers]
+        observedResources = [_observedServer({}), *_observedOthers(_observedName)]
         ready = {
             status = "False"
             "(contains(message || '', 'mysqlserver'))" = True
@@ -314,7 +322,16 @@ _cases = [
     Case {
         **_observedCase
         name = "all-ready"
-        observedResources = [_observedServer(_readyStatus), *_observedOthers]
+        observedResources = [_observedServer(_readyStatus), *_observedOthers(_observedName)]
+        ready.status = "True"
+    }
+    # A database object from when they were all called "upbound" keeps that name. Crossplane recognizes it by its composition
+    # resource name, and would delete it, and the database with it, if that changed.
+    Case {
+        **_observedCase
+        name = "database-object-named-upbound"
+        observedResources = [_observedServer(_readyStatus), *_observedOthers("upbound")]
+        databaseName = "upbound"
         ready.status = "True"
     }
 ] + [
@@ -458,8 +475,9 @@ _items = [
                     metadata = {
                         annotations = {
                             "crossplane.io/composition-resource-name" = "database"
+                            "crossplane.io/external-name" = "upbound"
                         }
-                        name = "upbound"
+                        name = "configuration-azure-database-mysql"
                     }
                     spec = {
                         forProvider = {

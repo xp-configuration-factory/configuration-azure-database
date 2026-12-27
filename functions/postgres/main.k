@@ -124,8 +124,14 @@ _items = [
     }
     dbforpostgresqlv1beta1.FlexibleServerDatabase{
         metadata = {
-            **_metadata("database")
-            name = "upbound"
+            name = "{}-postgresql".format(oxr.spec.parameters.networkRef.id)
+            # Both in one block: a second one next to _metadata(...) would replace it, not add to it. Crossplane deletes the
+            # databases that exist if the composition resource name changes.
+            annotations = {
+                "krm.kcl.dev/composition-resource-name" = "database"
+                # What the database is called on the server.
+                "crossplane.io/external-name" = "upbound"
+            }
         }
         spec = {
             **_defaultSpec

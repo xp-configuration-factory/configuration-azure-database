@@ -131,8 +131,14 @@ _items = [
 
     dbformysqlv1beta1.FlexibleDatabase {
         metadata = {
-            **_metadata("database")
-            name = "upbound"
+            name = "{}-mysql".format(_params.networkRef.id)
+            # Both in one block: a second one next to _metadata(...) would replace it, not add to it. Crossplane deletes the
+            # databases that exist if the composition resource name changes.
+            annotations = {
+                "krm.kcl.dev/composition-resource-name" = "database"
+                # What the database is called on the server.
+                "crossplane.io/external-name" = "upbound"
+            }
         }
         spec = {
             **_defaultSpec
