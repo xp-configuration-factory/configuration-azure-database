@@ -1,0 +1,12 @@
+apiVersion: apiextensions.crossplane.io/v1alpha1
+kind: ManagedResourceActivationPolicy
+metadata:
+  name: configuration-azure-database
+spec:
+  activate:
+    - flexibledatabases.dbformysql.azure.m.upbound.io
+    - flexibleserverdatabases.dbforpostgresql.azure.m.upbound.io
+    - flexibleservers.dbformysql.azure.m.upbound.io
+    - flexibleservers.dbforpostgresql.azure.m.upbound.io
+    - privatednszones.network.azure.m.upbound.io
+    - privatednszonevirtualnetworklinks.network.azure.m.upbound.io
