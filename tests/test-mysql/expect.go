@@ -174,6 +174,7 @@ func (c testCase) server() map[string]any {
 				Location:            c.parameters.Region,
 				AdministratorLogin:  ptr.To("mysqladmin"),
 				SkuName:             ptr.To("GP_Standard_D2ds_v4"),
+				Version:             c.parameters.Version,
 				BackupRetentionDays: ptr.To[float32](7),
 				Storage:             &dbformysqlv1beta1.FlexibleServerSpecForProviderStorage{SizeGb: ptr.To(float32(*c.parameters.StorageGB))},
 				AdministratorPasswordSecretRef: &dbformysqlv1beta1.FlexibleServerSpecForProviderAdministratorPasswordSecretRef{
@@ -190,8 +191,7 @@ func (c testCase) server() map[string]any {
 		},
 	})
 	absent := map[string]any{
-		// The XR's version is ignored, and no password is generated.
-		"(version == null)":              true,
+		// No password is generated.
 		"(autoGeneratePassword == null)": true,
 	}
 	if c.parameters.Region == nil {

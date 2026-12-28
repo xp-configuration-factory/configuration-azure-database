@@ -39,6 +39,7 @@ func (server) Build(in *input) (built, error) {
 				ProviderConfigRef:  providerConfigRef[dbformysqlv1beta1.FlexibleServerSpecProviderConfigRef](in.parameters),
 				ForProvider: &dbformysqlv1beta1.FlexibleServerSpecForProvider{
 					Location:            in.region,
+					Version:             in.version,
 					AdministratorLogin:  ptr.To("mysqladmin"),
 					SkuName:             ptr.To("GP_Standard_D2ds_v4"),
 					BackupRetentionDays: ptr.To[float32](7),

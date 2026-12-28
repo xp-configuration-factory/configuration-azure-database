@@ -18,7 +18,7 @@ func testCases() []testCase {
 			parameters: parameters{
 				Region:             ptr.To("westus"),
 				StorageGB:          ptr.To(20),
-				Version:            ptr.To("8.0"),
+				Version:            ptr.To("8.0.21"),
 				ManagementPolicies: &[]managementPolicy{"*"},
 				ProviderConfigName: ptr.To("default"), // from the XRD
 				PasswordSecretRef:  passwordSecretRef("psqlsecret", "password"),
@@ -65,7 +65,7 @@ func testCases() []testCase {
 		},
 		{
 			// An empty managementPolicies or providerConfigName counts as unset; an
-			// empty region is passed on.
+			// empty region or version is passed on.
 			name:      "mysql-empty-values",
 			xrName:    "empty",
 			namespace: "shop",

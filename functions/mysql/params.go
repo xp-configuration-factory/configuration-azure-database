@@ -16,6 +16,7 @@ type parameters struct {
 	networkID          string
 	region             *string
 	storageGB          int
+	version            *string
 	passwordSecretName string
 	passwordSecretKey  string
 	managementPolicies []string
@@ -40,10 +41,6 @@ func parseParameters(xr *platformazurev1alpha1.SQLInstance) (*parameters, error)
 	if in.StorageGB == nil {
 		missing = append(missing, "spec.parameters.storageGB")
 	}
-	// The API requires a version, but the server doesn't get it: Azure picks one.
-	if in.Version == nil {
-		missing = append(missing, "spec.parameters.version")
-	}
 	if password.Name == nil {
 		missing = append(missing, "spec.parameters.passwordSecretRef.name")
 	}
@@ -58,6 +55,7 @@ func parseParameters(xr *platformazurev1alpha1.SQLInstance) (*parameters, error)
 		networkID:          *network.ID,
 		region:             in.Region,
 		storageGB:          *in.StorageGB,
+		version:            in.Version,
 		passwordSecretName: *password.Name,
 		passwordSecretKey:  *password.Key,
 		providerConfigName: ptr.Deref(in.ProviderConfigName, ""),

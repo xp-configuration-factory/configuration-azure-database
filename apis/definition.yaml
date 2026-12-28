@@ -15,7 +15,7 @@ spec:
       additionalPrinterColumns:
         - name: VERSION
           type: string
-          description: Requested major version of the server, not the one it runs. For MySQL it has no effect.
+          description: Requested major version of the server, not the one it runs.
           jsonPath: .spec.parameters.version
         - name: REGION
           type: string
@@ -87,8 +87,10 @@ spec:
                     version:
                       type: string
                       description: >-
-                        Major version of a PostgreSQL server, for example `16`. For MySQL the value has no effect, although
-                        the field is required: the composition ignores it, and Azure picks the version.
+                        Major version of the server, in the form the engine's provider takes. PostgreSQL takes a number, for
+                        example `16`. MySQL takes `5.7`, `8.0.21` for MySQL 8.0, or, with provider-azure-dbformysql v2.7.0
+                        or later, `8.4`; any other value, `8.0` included, is not valid. A newer version upgrades an existing
+                        MySQL server in place, with downtime, and Azure cannot take that back.
                     passwordSecretRef:
                       type: object
                       description: >-

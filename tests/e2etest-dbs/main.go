@@ -51,7 +51,7 @@ func main() {
 
 func e2eTest(password string) metav1alpha1.E2ETest {
 	manifests := []metav1alpha1.E2ETestSpecManifestsItem{
-		toMap(sqlInstance("configuration-azure-database-db-mysql", "mysql", "10.3", 20, mysqlNetworkID,
+		toMap(sqlInstance("configuration-azure-database-db-mysql", "mysql", "8.0.21", 20, mysqlNetworkID,
 			"configuration-azure-database-db-conn-mysql")),
 		toMap(sqlInstance("configuration-azure-database-db-postgresql", "postgres", "16", 32, postgresqlNetworkID,
 			"configuration-azure-database-db-conn-postgresql")),

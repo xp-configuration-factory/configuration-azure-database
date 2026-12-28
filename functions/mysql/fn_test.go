@@ -47,6 +47,17 @@ func with(parameters map[string]any) map[string]any {
 	return map[string]any{"parameters": p}
 }
 
+// without is a spec with the required parameters but the one at this path.
+func without(path ...string) map[string]any {
+	spec := with(nil)
+	at := spec["parameters"].(map[string]any)
+	for _, k := range path[:len(path)-1] {
+		at = at[k].(map[string]any)
+	}
+	delete(at, path[len(path)-1])
+	return spec
+}
+
 func run(t *testing.T, req *fnv1.RunFunctionRequest) *fnv1.RunFunctionResponse {
 	t.Helper()
 	rsp, err := (&Function{log: logging.NewNopLogger()}).RunFunction(context.Background(), req)
@@ -83,6 +94,7 @@ func wantResources() map[string]map[string]any {
 		"administratorLogin":             "mysqladmin",
 		"administratorPasswordSecretRef": map[string]any{"name": "orders-admin", "key": "pw"},
 		"skuName":                        "GP_Standard_D2ds_v4",
+		"version":                        "8.4",
 		"backupRetentionDays":            float64(7),
 		"storage":                        map[string]any{"sizeGb": float64(64)},
 		"resourceGroupNameSelector":      byNetwork(),
@@ -164,7 +176,10 @@ func TestResources(t *testing.T) {
 		}},
 		"EmptyValues": {
 			with(map[string]any{"region": "", "version": "", "managementPolicies": []any{}, "providerConfigName": ""}),
-			func(want resources) { serverForProvider(want)["location"] = "" },
+			func(want resources) {
+				serverForProvider(want)["location"] = ""
+				serverForProvider(want)["version"] = ""
+			},
 		},
 		"PoliciesAndProviderConfig": {
 			with(map[string]any{"managementPolicies": []any{"Create", "Observe"}, "providerConfigName": "other"}),
@@ -176,6 +191,13 @@ func TestResources(t *testing.T) {
 				}
 			},
 		},
+		"Version": {with(map[string]any{"version": "8.0.21"}), func(want resources) {
+			serverForProvider(want)["version"] = "8.0.21"
+		}},
+		// The API requires a version, the function doesn't.
+		"NoVersion": {without("version"), func(want resources) {
+			delete(serverForProvider(want), "version")
+		}},
 		"SmallestStorage": {with(map[string]any{"storageGB": 20}), func(want resources) {
 			serverForProvider(want)["storage"] = map[string]any{"sizeGb": float64(20)}
 		}},
@@ -286,15 +308,6 @@ func TestConnectionSecret(t *testing.T) {
 // Nothing is composed from such an XR, and what earlier steps desire stays as it
 // was.
 func TestInvalidParameters(t *testing.T) {
-	without := func(path ...string) map[string]any {
-		spec := with(nil)
-		at := spec["parameters"].(map[string]any)
-		for _, k := range path[:len(path)-1] {
-			at = at[k].(map[string]any)
-		}
-		delete(at, path[len(path)-1])
-		return spec
-	}
 	const storage = "storageGB supported values for MySQL FlexibleServer are between 20 and 16384"
 	cases := map[string]struct {
 		spec map[string]any
@@ -305,12 +318,11 @@ func TestInvalidParameters(t *testing.T) {
 		"NoParameters":    {map[string]any{}, "required but not set: spec.parameters"},
 		"EmptyParameters": {
 			map[string]any{"parameters": map[string]any{}},
-			"required but not set: spec.parameters.networkRef.id, spec.parameters.storageGB, spec.parameters.version, spec.parameters.passwordSecretRef.name, spec.parameters.passwordSecretRef.key",
+			"required but not set: spec.parameters.networkRef.id, spec.parameters.storageGB, spec.parameters.passwordSecretRef.name, spec.parameters.passwordSecretRef.key",
 		},
 		"NoNetwork":      {without("networkRef"), "required but not set: spec.parameters.networkRef.id"},
 		"NoNetworkID":    {without("networkRef", "id"), "required but not set: spec.parameters.networkRef.id"},
 		"NoStorage":      {without("storageGB"), "required but not set: spec.parameters.storageGB"},
-		"NoVersion":      {without("version"), "required but not set: spec.parameters.version"},
 		"NoPasswordName": {without("passwordSecretRef", "name"), "required but not set: spec.parameters.passwordSecretRef.name"},
 		"NoPasswordKey":  {without("passwordSecretRef", "key"), "required but not set: spec.parameters.passwordSecretRef.key"},
 	}
