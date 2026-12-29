@@ -24,8 +24,9 @@ func testCases() []testCase {
 				PasswordSecretRef:  passwordSecretRef("psqlsecret", "password"),
 				NetworkRef:         networkRef("configuration-azure-database"),
 			},
-			connectionSecret: emptySecret(),
-			ready:            nothingReady(),
+			connectionSecretName: "configuration-azure-database-db-conn-mysql",
+			connectionSecret:     emptySecret(),
+			ready:                nothingReady(),
 		},
 		{
 			// Every parameter has a value that is neither its default nor an
